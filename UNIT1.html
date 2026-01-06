@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suhaila Pro | Vocab Mastery</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap');
+
+        :root {
+            --primary: #8b5cf6;
+            --bg-dark: #0f172a;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg-dark);
+            color: #f1f5f9;
+            overflow-x: hidden;
+        }
+
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+        }
+
+        .sidebar-item {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .sidebar-item.active {
+            background: linear-gradient(90deg, rgba(139, 92, 246, 0.3) 0%, transparent 100%);
+            border-left: 4px solid var(--primary);
+            color: white;
+        }
+
+        .choice-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 2px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .choice-card:hover {
+            background: rgba(139, 92, 246, 0.1);
+            border-color: var(--primary);
+        }
+
+        .choice-card.correct {
+            background: rgba(16, 185, 129, 0.2) !important;
+            border-color: #10b981 !important;
+            animation: success-bounce 0.4s ease;
+        }
+
+        .choice-card.wrong {
+            background: rgba(244, 63, 94, 0.2) !important;
+            border-color: #f43f5e !important;
+            animation: error-shake 0.4s ease;
+        }
+
+        @keyframes success-bounce {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes error-shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+
+        .progress-ring__circle {
+            transition: stroke-dashoffset 0.35s;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+
+        /* Creative Milestone Animations */
+        .milestone-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.95);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 24px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .firework {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            animation: explode 1s ease-out forwards;
+        }
+
+        @keyframes explode {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(20); opacity: 0; }
+        }
+
+        .float-text {
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* Settings Toggle Switch */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+        }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #334155;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px; width: 18px;
+            left: 3px; bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--primary); }
+        input:checked + .slider:before { transform: translateX(20px); }
+    </style>
+</head>
+<body class="p-0 m-0">
+
+    <div class="flex min-h-screen">
+        <!-- Sidebar Navigation -->
+        <aside class="w-72 bg-[#0b1120] border-r border-slate-800 flex flex-col fixed h-full z-50">
+            <div class="p-8">
+                <div class="flex items-center gap-3 mb-10">
+                    <div class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center font-bold text-white shadow-lg">S</div>
+                    <span class="text-xl font-bold tracking-tight">Suhaila<span class="text-indigo-500">.</span>Pro</span>
+                </div>
+
+                <nav class="space-y-2">
+                    <div onclick="showTab('dashboard')" id="nav-dashboard" class="sidebar-item active p-4 rounded-xl flex items-center gap-4 cursor-pointer text-slate-400">
+                        <span>🏠</span> <span class="font-semibold">Dashboard</span>
+                    </div>
+                    <div onclick="showTab('quiz')" id="nav-quiz" class="sidebar-item p-4 rounded-xl flex items-center gap-4 cursor-pointer text-slate-400">
+                        <span>🎯</span> <span class="font-semibold">Training Lab</span>
+                    </div>
+                    <div onclick="showTab('vault')" id="nav-vault" class="sidebar-item p-4 rounded-xl flex items-center gap-4 cursor-pointer text-slate-400">
+                        <span>🏛️</span> <span class="font-semibold">Word Vault</span>
+                    </div>
+                    <div onclick="showTab('settings')" id="nav-settings" class="sidebar-item p-4 rounded-xl flex items-center gap-4 cursor-pointer text-slate-400">
+                        <span>⚙️</span> <span class="font-semibold">Settings</span>
+                    </div>
+                </nav>
+            </div>
+
+            <div class="mt-auto p-6 bg-slate-900/50 border-t border-slate-800">
+                <div class="flex items-center gap-3 mb-4">
+                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Suhaila" class="w-10 h-10 rounded-full bg-slate-700">
+                    <div>
+                        <p class="text-sm font-bold">Suhaila A.</p>
+                        <p class="text-xs text-slate-500" id="sidebar-level-text">Level 1 Novice</p>
+                    </div>
+                </div>
+                <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                    <div id="sidebar-xp-bar" class="bg-indigo-500 h-full w-0 transition-all duration-500"></div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 ml-72 p-10">
+            <header class="flex justify-between items-center mb-10">
+                <div>
+                    <h1 id="tab-title" class="text-3xl font-extrabold text-white">Academic Overview</h1>
+                    <p class="text-slate-400 mt-1" id="header-subtitle">Track your real-time performance.</p>
+                </div>
+                <div class="flex gap-4">
+                    <div class="glass-card px-4 py-2 flex items-center gap-3">
+                        <span class="text-orange-400 font-bold" id="header-streak">🔥 0</span>
+                        <div class="h-4 w-[1px] bg-slate-700"></div>
+                        <span class="text-indigo-400 font-bold" id="header-xp">0 XP</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard View -->
+            <div id="dashboard-tab" class="tab-content block">
+                <div class="grid grid-cols-12 gap-6">
+                    <div class="col-span-8 glass-card p-8 relative overflow-hidden">
+                        <h2 class="text-xl font-bold mb-6">Course: Heritage & Identity</h2>
+                        <div class="flex justify-between items-end mb-2">
+                            <span class="text-slate-400 text-sm">Real Mastery Progress</span>
+                            <span class="text-indigo-400 font-bold" id="main-progress-text">0%</span>
+                        </div>
+                        <div class="w-full bg-slate-800/50 h-3 rounded-full mb-8">
+                            <div id="main-progress-bar" class="bg-gradient-to-r from-indigo-500 to-purple-500 h-full w-0 transition-all duration-1000"></div>
+                        </div>
+                        
+                        <div class="grid grid-cols-3 gap-4">
+                            <div class="bg-slate-800/40 p-4 rounded-2xl border border-white/5">
+                                <p class="text-xs text-slate-500 uppercase tracking-wider mb-1">Words Mastered</p>
+                                <p class="text-2xl font-bold" id="stat-words-mastered">0 / 51</p>
+                            </div>
+                            <div class="bg-slate-800/40 p-4 rounded-2xl border border-white/5">
+                                <p class="text-xs text-slate-500 uppercase tracking-wider mb-1">Success Rate</p>
+                                <p class="text-2xl font-bold text-emerald-400" id="stat-success-rate">0%</p>
+                            </div>
+                            <div class="bg-slate-800/40 p-4 rounded-2xl border border-white/5">
+                                <p class="text-xs text-slate-500 uppercase tracking-wider mb-1">Time Studied</p>
+                                <p class="text-2xl font-bold" id="stat-time-studied">0m 0s</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-span-4 glass-card p-8 flex flex-col items-center text-center">
+                        <h2 class="text-lg font-bold mb-4">Daily Goal</h2>
+                        <div class="relative w-32 h-32 mb-4">
+                            <svg class="w-full h-full" viewBox="0 0 100 100">
+                                <circle class="text-slate-800 stroke-current" stroke-width="8" fill="transparent" r="40" cx="50" cy="50"></circle>
+                                <circle id="goal-ring" class="text-indigo-500 stroke-current progress-ring__circle" stroke-width="8" stroke-linecap="round" fill="transparent" r="40" cx="50" cy="50" stroke-dasharray="251.2" stroke-dashoffset="251.2"></circle>
+                            </svg>
+                            <div class="absolute inset-0 flex items-center justify-center font-bold text-xl" id="goal-text">0/10</div>
+                        </div>
+                        <p class="text-sm text-slate-400">Complete 10 words to reach your goal!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quiz View -->
+            <div id="quiz-tab" class="tab-content hidden">
+                <div class="max-w-3xl mx-auto relative" id="quiz-container">
+                    <div class="flex justify-between items-center mb-8">
+                        <div class="flex items-center gap-4">
+                            <span class="text-slate-500 font-bold uppercase text-xs">Session Progress</span>
+                            <div class="w-48 h-2 bg-slate-800 rounded-full overflow-hidden">
+                                <div id="quiz-progress-bar" class="h-full bg-indigo-500 w-0 transition-all duration-300"></div>
+                            </div>
+                            <span id="quiz-progress-label" class="text-xs font-bold text-slate-400">0/51</span>
+                        </div>
+                        <div id="quiz-timer-container" class="px-4 py-2 bg-slate-800 rounded-xl font-mono text-indigo-400 font-bold">00:20</div>
+                    </div>
+
+                    <div class="glass-card p-12 text-center relative min-h-[400px]" id="quiz-card-main">
+                        <div id="question-area">
+                            <p class="text-indigo-400 font-bold uppercase tracking-widest text-sm mb-4">Translate this word</p>
+                            <h2 id="current-word" class="text-5xl font-extrabold mb-12">---</h2>
+                            <div id="options-container" class="grid grid-cols-1 gap-4"></div>
+                            <div class="mt-10 pt-10 border-t border-slate-800 flex justify-end">
+                                <button id="next-btn" class="hidden bg-indigo-600 hover:bg-indigo-500 px-8 py-3 rounded-2xl font-bold" onclick="handleNext()">NEXT QUESTION ➔</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vault View -->
+            <div id="vault-tab" class="tab-content hidden">
+                <div class="glass-card overflow-hidden">
+                    <div class="max-h-[600px] overflow-y-auto">
+                        <table class="w-full text-left">
+                            <thead class="bg-slate-900/50 text-slate-500 text-xs uppercase tracking-widest">
+                                <tr>
+                                    <th class="p-6">English Word</th>
+                                    <th class="p-6">Arabic Translation</th>
+                                    <th class="p-6">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="vault-table-body" class="divide-y divide-slate-800"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings View -->
+            <div id="settings-tab" class="tab-content hidden">
+                <div class="max-w-2xl glass-card p-8">
+                    <h2 class="text-xl font-bold mb-8 flex items-center gap-2">
+                        <span>🛠️</span> Personal Preferences
+                    </h2>
+                    
+                    <div class="space-y-6">
+                        <div class="flex items-center justify-between p-4 bg-white/5 rounded-2xl border border-white/5">
+                            <div>
+                                <h3 class="font-bold">Sound Effects</h3>
+                                <p class="text-sm text-slate-400">Enable audio cues for right/wrong answers</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="setting-sound" checked onchange="saveSettings()">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="flex items-center justify-between p-4 bg-white/5 rounded-2xl border border-white/5">
+                            <div>
+                                <h3 class="font-bold">Zen Mode</h3>
+                                <p class="text-sm text-slate-400">Hide the timer for stress-free learning</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="setting-zen" onchange="saveSettings()">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="flex items-center justify-between p-4 bg-white/5 rounded-2xl border border-white/5">
+                            <div>
+                                <h3 class="font-bold">Milestone Effects</h3>
+                                <p class="text-sm text-slate-400">Show creative breaks every 5 questions</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="setting-milestone" checked onchange="saveSettings()">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="mt-10 pt-6 border-t border-slate-800">
+                        <p class="text-xs text-slate-500 text-center">App Version: 2.1.0 • Built for Suhaila A.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const vocabulary = [
+            { en: "ancestor", ar: "سلف - جد" }, { en: "attraction", ar: "معلم جذب سياحي" },
+            { en: "awareness", ar: "الوعي" }, { en: "contribute", ar: "يساهم" },
+            { en: "determination", ar: "عزم - إصرار" }, { en: "gather", ar: "يجمع - يتجمع" },
+            { en: "greatness", ar: "العظمة" }, { en: "hieroglyphs", ar: "الرموز الهيروغليفية" },
+            { en: "honor", ar: "يكرم - شرف / مجد" }, { en: "national identity", ar: "الهوية الوطنية" },
+            { en: "inspiration", ar: "إلهام - تشجيع" }, { en: "inspire", ar: "يلهم - يشجع" },
+            { en: "legacy", ar: "إرث / ميراث" }, { en: "neighborhood", ar: "حي - مجاورة" },
+            { en: "preservation", ar: "حفاظ - صيانة" }, { en: "preserve", ar: "يحفظ - يصون" },
+            { en: "privilege", ar: "شرف - إمتياز - ميزة" }, { en: "progress", ar: "يتقدم - التقدم" },
+            { en: "harmony", ar: "الإنسجام - التناغم" }, { en: "grain", ar: "الحبوب" },
+            { en: "thinker", ar: "مفكر" }, { en: "archaeologist", ar: "عالم آثار" },
+            { en: "author", ar: "مؤلف" }, { en: "amaze", ar: "يدهش - يعجب" },
+            { en: "leader", ar: "قائد" }, { en: "historian", ar: "مؤرخ" },
+            { en: "achieve", ar: "يحقق - ينجز" }, { en: "achievement", ar: "إنجاز - نجاح" },
+            { en: "admiration", ar: "إعجاب - إحترام" }, { en: "admire", ar: "يعجب - يُقدّر" },
+            { en: "advance", ar: "يقدم - يتقدم" }, { en: "civilization", ar: "حضارة" },
+            { en: "heritage", ar: "التراث" }, { en: "pride", ar: "فخر" },
+            { en: "inherit", ar: "يرث" }, { en: "leading", ar: "بارز - هام" },
+            { en: "merchant", ar: "تاجر" }, { en: "monuments", ar: "آثار" },
+            { en: "responsibility", ar: "مسئولية" }, { en: "root", ar: "جذر - أصل" },
+            { en: "valuable", ar: "قيم - نفيس" }, { en: "value", ar: "قيمة - مبدأ - يُقدّر" },
+            { en: "restore", ar: "يستعيد - يُرمم" }, { en: "sacrifice", ar: "تضحية - يُضحي" },
+            { en: "crossroads", ar: "مفترق طرق" }, { en: "papyrus", ar: "ورق البردي" },
+            { en: "mighty", ar: "قوي / عظيم" }, { en: "wisdom", ar: "الحكمة" },
+            { en: "significant", ar: "مهم" }, { en: "poet", ar: "شاعر" },
+            { en: "figure", ar: "شخصية" }
+        ];
+
+        let state = {
+            xp: 0,
+            streak: 0,
+            wordsMastered: 0,
+            totalAttempts: 0,
+            correctAttempts: 0,
+            sessionCorrect: 0,
+            startTime: Date.now(),
+            qIndex: 0,
+            currentWord: null,
+            isLocked: false,
+            timeLeft: 20,
+            timer: null,
+            dailyGoal: 10,
+            audioCtx: null,
+            questionsInSession: 0,
+            settings: {
+                sound: true,
+                zen: false,
+                milestones: true
+            }
+        };
+
+        // --- AUDIO ENGINE ---
+        function initAudio() {
+            if (!state.audioCtx) {
+                state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playSound(type) {
+            if (!state.settings.sound) return;
+            initAudio();
+            const osc = state.audioCtx.createOscillator();
+            const gain = state.audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(state.audioCtx.destination);
+            const now = state.audioCtx.currentTime;
+
+            if (type === 'correct') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, now);
+                osc.frequency.exponentialRampToValueAtTime(880.00, now + 0.1);
+                gain.gain.setValueAtTime(0, now);
+                gain.gain.linearRampToValueAtTime(0.2, now + 0.05);
+                gain.gain.linearRampToValueAtTime(0, now + 0.3);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            } else if (type === 'milestone') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(440, now);
+                osc.frequency.exponentialRampToValueAtTime(880, now + 0.2);
+                osc.frequency.exponentialRampToValueAtTime(1320, now + 0.4);
+                gain.gain.setValueAtTime(0, now);
+                gain.gain.linearRampToValueAtTime(0.3, now + 0.1);
+                gain.gain.linearRampToValueAtTime(0, now + 0.6);
+                osc.start(now);
+                osc.stop(now + 0.6);
+            } else {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(110.00, now);
+                osc.frequency.linearRampToValueAtTime(55.00, now + 0.2);
+                gain.gain.setValueAtTime(0, now);
+                gain.gain.linearRampToValueAtTime(0.1, now + 0.05);
+                gain.gain.linearRampToValueAtTime(0, now + 0.4);
+                osc.start(now);
+                osc.stop(now + 0.4);
+            }
+        }
+
+        function saveSettings() {
+            state.settings.sound = document.getElementById('setting-sound').checked;
+            state.settings.zen = document.getElementById('setting-zen').checked;
+            state.settings.milestones = document.getElementById('setting-milestone').checked;
+            
+            // Apply Zen Mode UI immediately
+            const timerEl = document.getElementById('quiz-timer-container');
+            if (state.settings.zen) {
+                timerEl.classList.add('opacity-0');
+            } else {
+                timerEl.classList.remove('opacity-0');
+            }
+        }
+
+        function updateUI() {
+            const successRate = state.totalAttempts === 0 ? 0 : Math.round((state.correctAttempts / state.totalAttempts) * 100);
+            const level = Math.floor(state.xp / 100) + 1;
+            const levelProgress = state.xp % 100;
+            const masteryPercentage = Math.round((state.wordsMastered / vocabulary.length) * 100);
+
+            document.getElementById('stat-words-mastered').innerText = `${state.wordsMastered} / ${vocabulary.length}`;
+            document.getElementById('stat-success-rate').innerText = `${successRate}%`;
+            document.getElementById('main-progress-bar').style.width = `${masteryPercentage}%`;
+            document.getElementById('main-progress-text').innerText = `${masteryPercentage}%`;
+            
+            document.getElementById('header-xp').innerText = `${state.xp} XP`;
+            document.getElementById('header-streak').innerText = `🔥 ${state.streak}`;
+            document.getElementById('sidebar-level-text').innerText = `Level ${level} ${getLevelName(level)}`;
+            document.getElementById('sidebar-xp-bar').style.width = `${levelProgress}%`;
+
+            const goalProgress = Math.min(state.wordsMastered / state.dailyGoal, 1);
+            const offset = 251.2 - (goalProgress * 251.2);
+            document.getElementById('goal-ring').style.strokeDashoffset = offset;
+            document.getElementById('goal-text').innerText = `${state.wordsMastered}/${state.dailyGoal}`;
+
+            const elapsed = Math.floor((Date.now() - state.startTime) / 1000);
+            const mins = Math.floor(elapsed / 60);
+            const secs = elapsed % 60;
+            document.getElementById('stat-time-studied').innerText = `${mins}m ${secs}s`;
+        }
+
+        function getLevelName(lvl) {
+            if (lvl < 3) return "Novice";
+            if (lvl < 6) return "Scholar";
+            if (lvl < 10) return "Expert";
+            return "Master";
+        }
+
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(tabId + '-tab').classList.remove('hidden');
+            document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
+            document.getElementById('nav-' + tabId).classList.add('active');
+            document.getElementById('tab-title').innerText = tabId === 'quiz' ? 'Training Lab' : tabId.charAt(0).toUpperCase() + tabId.slice(1);
+            
+            if (tabId === 'quiz') startSession();
+            else stopTimer();
+            updateUI();
+        }
+
+        function startSession() {
+            vocabulary.sort(() => Math.random() - 0.5);
+            state.qIndex = 0;
+            state.questionsInSession = 0;
+            state.sessionCorrect = 0;
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            state.isLocked = false;
+            document.getElementById('next-btn').classList.add('hidden');
+            
+            state.currentWord = vocabulary[state.qIndex];
+            document.getElementById('current-word').innerText = state.currentWord.en;
+            
+            const progress = (state.qIndex / vocabulary.length) * 100;
+            document.getElementById('quiz-progress-bar').style.width = progress + '%';
+            document.getElementById('quiz-progress-label').innerText = `${state.qIndex}/${vocabulary.length}`;
+
+            let options = [state.currentWord.ar];
+            while(options.length < 4) {
+                let randomAr = vocabulary[Math.floor(Math.random() * vocabulary.length)].ar;
+                if(!options.includes(randomAr)) options.push(randomAr);
+            }
+            options.sort(() => Math.random() - 0.5);
+
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            options.forEach(opt => {
+                const div = document.createElement('div');
+                div.className = "choice-card p-6 rounded-2xl font-bold text-xl text-right";
+                div.dir = "rtl";
+                div.innerText = opt;
+                div.onclick = () => handleChoice(div, opt);
+                container.appendChild(div);
+            });
+
+            startTimer();
+        }
+
+        function triggerMilestone() {
+            if (!state.settings.milestones) return;
+            const container = document.getElementById('quiz-card-main');
+            const overlay = document.createElement('div');
+            overlay.className = 'milestone-overlay';
+            
+            const isPerfect = state.sessionCorrect >= 4;
+            playSound('milestone');
+
+            overlay.innerHTML = `
+                <div class="text-center float-text">
+                    <span class="text-6xl mb-4 block">${isPerfect ? '🦅' : '🧘'}</span>
+                    <h2 class="text-4xl font-black text-white mb-2">${isPerfect ? 'PHOENIX ASCENT' : 'WISDOM RESET'}</h2>
+                    <p class="text-indigo-400 font-bold mb-6">${isPerfect ? 'Your streak is legendary!' : 'Focus your mind, Suhaila.'}</p>
+                    <div class="text-white bg-white/10 px-6 py-2 rounded-full font-bold">Session Accuracy: ${Math.round((state.sessionCorrect/5)*100)}%</div>
+                </div>
+                <button class="mt-12 bg-indigo-600 px-10 py-4 rounded-2xl font-black hover:scale-105 transition-transform" onclick="this.parentElement.remove()">CONTINUE JOURNEY</button>
+            `;
+
+            for(let i=0; i<20; i++) {
+                const p = document.createElement('div');
+                p.className = 'firework';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.top = Math.random() * 100 + '%';
+                p.style.backgroundColor = isPerfect ? '#fbbf24' : '#60a5fa';
+                overlay.appendChild(p);
+            }
+
+            container.appendChild(overlay);
+            state.questionsInSession = 0;
+            state.sessionCorrect = 0;
+        }
+
+        function handleChoice(el, val) {
+            if (state.isLocked) return;
+            state.isLocked = true;
+            stopTimer();
+
+            state.totalAttempts++;
+            state.questionsInSession++;
+            const correct = state.currentWord.ar;
+            const cards = document.querySelectorAll('.choice-card');
+            
+            let isCorrect = (val === correct);
+
+            if (isCorrect) {
+                playSound('correct');
+                state.correctAttempts++;
+                state.sessionCorrect++;
+                state.wordsMastered++;
+                state.xp += 15;
+                state.streak++;
+                if (el) el.classList.add('correct');
+            } else {
+                playSound('wrong');
+                state.streak = 0;
+                if (el) el.classList.add('wrong');
+                cards.forEach(c => {
+                    if (c.innerText === correct) c.classList.add('correct');
+                });
+            }
+
+            updateUI();
+            
+            if (state.questionsInSession >= 5) {
+                setTimeout(triggerMilestone, 600);
+            }
+            
+            document.getElementById('next-btn').classList.remove('hidden');
+        }
+
+        function handleNext() {
+            state.qIndex++;
+            if (state.qIndex < vocabulary.length) loadQuestion();
+            else showTab('dashboard');
+        }
+
+        function startTimer() {
+            clearInterval(state.timer);
+            state.timeLeft = 20;
+            const display = document.getElementById('quiz-timer-container');
+            state.timer = setInterval(() => {
+                if (state.settings.zen) {
+                    display.innerText = "ZEN";
+                } else {
+                    state.timeLeft--;
+                    display.innerText = `00:${state.timeLeft < 10 ? '0'+state.timeLeft : state.timeLeft}`;
+                    if (state.timeLeft <= 0) handleChoice(null, null);
+                }
+            }, 1000);
+        }
+
+        function stopTimer() { clearInterval(state.timer); }
+
+        function initVault() {
+            const body = document.getElementById('vault-table-body');
+            body.innerHTML = '';
+            vocabulary.forEach(word => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="p-6 font-bold">${word.en}</td>
+                    <td class="p-6 text-indigo-400 text-right" dir="rtl">${word.ar}</td>
+                    <td class="p-6"><button class="text-xs bg-slate-800 px-3 py-1 rounded-lg">Study</button></td>
+                `;
+                body.appendChild(tr);
+            });
+        }
+
+        setInterval(updateUI, 1000);
+        window.onload = () => { initVault(); updateUI(); saveSettings(); };
+    </script>
+</body>
+</html>
